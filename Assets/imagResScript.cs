@@ -256,7 +256,11 @@ public class imagResScript : MonoBehaviour
 	        yield break;
         }
         _submittedAnswer=convertStringToComplexInt(Command.ToLower());
-        submit();
+        Audio.HandlePlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
+        Debug.LogFormat("[Imaginary-Resistance #{0}] Submitted: {1}", ModuleId, _submittedAnswer);
+        init();
+        centerText.text = _submittedAnswer.ToString();
+        yield return _submittedAnswer == _answer?solve():strike();
     }
 
     IEnumerator TwitchHandleForcedSolve()
