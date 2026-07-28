@@ -62,6 +62,7 @@ public class imagResScript : MonoBehaviour
 
 	private static int ModuleIdCounter;
 	private int ModuleId;
+	private bool ModuleSolved;
 	
 	List<ComplexInt> powers = new List<ComplexInt>{new ComplexInt(1,0)};
 
@@ -94,6 +95,7 @@ public class imagResScript : MonoBehaviour
 
 	void statusLightPress()
 	{
+		if (ModuleSolved) return;
 		Audio.HandlePlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
 		foreach (GameObject button in new[]{leftButton, rightButton, upButton, downButton})
 			button.SetActive(true);
@@ -128,6 +130,7 @@ public class imagResScript : MonoBehaviour
 	
 	void prependSymbol(char c)
 	{
+		if (ModuleSolved) return;
 		if (_submittedNumber.Length >= 15) return;
 		Audio.HandlePlaySoundAtTransform(press.name, transform);
 		_submittedNumber = c + _submittedNumber;
@@ -137,6 +140,7 @@ public class imagResScript : MonoBehaviour
 
 	void deleteFirstSymbol()
 	{
+		if (ModuleSolved) return;
 		Audio.HandlePlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
 		_submittedNumber = _submittedNumber.Length > 0 ? _submittedNumber.Substring(1) : "";
 		_submittedAnswer = convertStringToComplexInt(_submittedNumber);
@@ -145,6 +149,7 @@ public class imagResScript : MonoBehaviour
 
 	IEnumerator solve()
 	{
+		ModuleSolved = true;
 		float timer = 0f;
 		while (timer <= 2f)
 		{
@@ -156,7 +161,7 @@ public class imagResScript : MonoBehaviour
 				timer / 2f
 			);
 		}
-		centerText.text = "Imaginary\nResistance";
+		centerText.text = "Complex\nResistance";
 		while (timer >= 0f)
 		{
 			timer -= 0.05f;
@@ -204,6 +209,7 @@ public class imagResScript : MonoBehaviour
 
 	void submit()
 	{
+		if (ModuleSolved) return;
 		Audio.HandlePlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
 		Debug.LogFormat("[Imaginary-Resistance #{0}] Submitted: {1}", ModuleId, _submittedAnswer);
 		init();
@@ -244,7 +250,11 @@ public class imagResScript : MonoBehaviour
     IEnumerator ProcessTwitchCommand(string Command)
     {
         yield return null;
-        if (!Command.ToLower().RegexMatch("^[+\\-!i0]+$")) yield return "sendtochaterror Invalid command.";
+        if (!Command.ToLower().RegexMatch("^[+\\-!i0]+$"))
+        {
+	        yield return "sendtochaterror Invalid command.";
+	        yield break;
+        }
         _submittedAnswer=convertStringToComplexInt(Command.ToLower());
         submit();
     }
